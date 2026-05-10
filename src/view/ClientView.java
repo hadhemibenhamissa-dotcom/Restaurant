@@ -43,8 +43,16 @@ public class ClientView extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.setOpaque(false);
 
-        tabs.add("🍕 Pizza", createMenuPanel(1));
-        tabs.add("🍝 Pâtes", createMenuPanel(2));
+        JScrollPane scroll1 = new JScrollPane(createMenuPanel(1));
+        scroll1.setOpaque(false);
+        scroll1.getViewport().setBackground(new Color(245, 222, 179));
+
+        JScrollPane scroll2 = new JScrollPane(createMenuPanel(2));
+        scroll2.setOpaque(false);
+        scroll2.getViewport().setBackground(new Color(245, 222, 179));
+
+        tabs.add("🍕 Pizza", scroll1);
+        tabs.add("🍝 Pâtes", scroll2);
 
         bg.add(tabs, BorderLayout.CENTER);
         bg.add(createPanierPanel(), BorderLayout.EAST);
@@ -52,9 +60,9 @@ public class ClientView extends JFrame {
 
     private JPanel createMenuPanel(int idmenu) {
 
-        JPanel panel = new JPanel(new GridLayout(0, 3, 15, 15));
-        
-        panel.setOpaque(false);
+    	JPanel panel = new JPanel(new GridLayout(0, 3, 15, 15));
+    	panel.setBackground(new Color(245, 222, 179)); // même couleur que le gradient
+    	panel.setOpaque(true);
 
         for (Plat p : controller.getAllPlats()) {
 

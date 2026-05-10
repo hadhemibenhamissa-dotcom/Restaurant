@@ -7,15 +7,22 @@ import model.LigneCommande;
 import model.Plat;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.List;
 
 public class ServeurView extends JFrame {
 
     private CommandeController controller = new CommandeController();
-
     private JTextArea panierArea = new JTextArea();
     private JLabel totalLabel = new JLabel("Total : 0 DT");
+
+    private static final Color BG_COLOR   = new Color(245, 222, 179);
+    private static final Color BROWN      = new Color(120,  80,  40);
+    private static final Color DARK       = new Color( 60,  40,  20);
+    private static final Color BEIGE_BTN  = new Color(222, 184, 135);
+    private static final Color GREEN_BTN  = new Color(100, 160,  80);
+    private static final Color BLUE_BTN   = new Color( 80, 130, 190);
 
     public ServeurView() {
 
@@ -24,184 +31,103 @@ public class ServeurView extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-   
+        UIManager.put("TabbedPane.contentAreaColor", BG_COLOR);
+
         JTabbedPane tabs = new JTabbedPane();
+        tabs.setBackground(BG_COLOR);
+        tabs.setOpaque(true);
+        tabs.setFont(new Font("Arial", Font.BOLD, 13));
 
-        tabs.add("🍕 Commander", createCommanderPanel());
-
- 
-        tabs.add("🟡 Demandées",
-                createCommandePanel(EtatCommande.DEMANDEE));
-
-     
-        tabs.add("🟠 En cours",
-                createCommandePanel(EtatCommande.EN_COURS));
-
-        
-        tabs.add("🟢 Prêtes",
-                createCommandePanel(EtatCommande.PRETE));
-
-      
-        tabs.add("✔ Servies",
-                createCommandePanel(EtatCommande.SERVIE));
+        tabs.add("🍕 Commander",  createCommanderPanel());
+        tabs.add("🟡 Demandées",  createCommandePanel(EtatCommande.DEMANDEE));
+        tabs.add("🟠 En cours",   createCommandePanel(EtatCommande.EN_COURS));
+        tabs.add("🟢 Prêtes",     createCommandePanel(EtatCommande.PRETE));
+        tabs.add("✔ Servies",     createCommandePanel(EtatCommande.SERVIE));
 
         add(tabs);
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // PANEL COMMANDER
+    // ─────────────────────────────────────────────────────────────────────────
     private JPanel createCommanderPanel() {
 
         JPanel main = new JPanel(new BorderLayout());
+        main.setBackground(BG_COLOR);
 
-     
+        UIManager.put("TabbedPane.contentAreaColor", BG_COLOR);
+
         JTabbedPane menuTabs = new JTabbedPane();
+        menuTabs.setBackground(BG_COLOR);
+        menuTabs.setOpaque(true);
 
         menuTabs.add("🍕 Pizza", createMenuPanel(1));
         menuTabs.add("🍝 Pâtes", createMenuPanel(2));
 
-        
-        JPanel panier = createPanierPanel();
-
-        main.add(menuTabs, BorderLayout.CENTER);
-        main.add(panier, BorderLayout.EAST);
+        main.add(menuTabs,            BorderLayout.CENTER);
+        main.add(createPanierPanel(), BorderLayout.EAST);
 
         return main;
     }
 
-
-
+    // ─────────────────────────────────────────────────────────────────────────
+    // MENU PLATS
+    // ─────────────────────────────────────────────────────────────────────────
     private JScrollPane createMenuPanel(int idmenu) {
 
-        JPanel panel = new JPanel(new GridLayout(0,3,15,15));
+        JPanel panel = new JPanel(new GridLayout(0, 3, 15, 15));
+        panel.setBackground(BG_COLOR);
+        panel.setOpaque(true);
+        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
 
-        panel.setBackground(new Color(245,235,220));
+        for (Plat p : controller.getAllPlats()) {
 
-        List<Plat> plats = controller.getAllPlats();
-
-        for(Plat p : plats){
-
-            if(p.getIdmenu() != idmenu)
-                continue;
+            if (p.getIdmenu() != idmenu) continue;
 
             JPanel card = new JPanel();
-
-            card.setLayout(new BoxLayout(card,
-                    BoxLayout.Y_AXIS));
-
+            card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
             card.setBackground(Color.WHITE);
-
             card.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(
-                            new Color(210,180,140),2),
-                    BorderFactory.createEmptyBorder(
-                            10,10,10,10)
+                    BorderFactory.createLineBorder(new Color(210, 180, 140), 2),
+                    new EmptyBorder(10, 10, 10, 10)
             ));
 
-           
             JLabel img = new JLabel();
-
-            try{
-
-                ImageIcon icon =
-                        new ImageIcon(
-                                getClass().getResource(
-                                        "/images/" + p.getImage()
-                                ));
-
-                Image scaled =
-                        icon.getImage().getScaledInstance(
-                                140,
-                                100,
-                                Image.SCALE_SMOOTH
-                        );
-
-                img.setIcon(new ImageIcon(scaled));
-
-            }catch(Exception ex){
-
-                img.setText("Image");
-            }
-
+            try {
+                ImageIcon icon = new ImageIcon(getClass().getResource("/images/" + p.getImage()));
+                img.setIcon(new ImageIcon(icon.getImage().getScaledInstance(140, 100, Image.SCALE_SMOOTH)));
+            } catch (Exception ex) { img.setText("🍽"); }
             img.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-         
-            JLabel nom =
-                    new JLabel(p.getNom());
-
+            JLabel nom = new JLabel(p.getNom());
             nom.setAlignmentX(Component.CENTER_ALIGNMENT);
+            nom.setFont(new Font("Arial", Font.BOLD, 15));
 
-            nom.setFont(new Font(
-                    "Arial",
-                    Font.BOLD,
-                    15
-            ));
-
-            
-            JLabel prix =
-                    new JLabel(p.getPrix() + " DT");
-
+            JLabel prix = new JLabel(p.getPrix() + " DT");
             prix.setAlignmentX(Component.CENTER_ALIGNMENT);
+            prix.setForeground(BROWN);
 
-            prix.setForeground(
-                    new Color(120,80,40));
-
-            
             JTextField qty = new JTextField("0");
-
-            qty.setHorizontalAlignment(
-                    JTextField.CENTER);
-
+            qty.setHorizontalAlignment(JTextField.CENTER);
             qty.setEditable(false);
 
-            JButton plus = new JButton("+");
-            JButton minus = new JButton("-");
-
-            Color beige = new Color(222,184,135);
-
-            plus.setBackground(beige);
-            minus.setBackground(beige);
-
-            plus.setFocusPainted(false);
-            minus.setFocusPainted(false);
+            JButton plus  = styledBtn("+", BEIGE_BTN, DARK);
+            JButton minus = styledBtn("-", BEIGE_BTN, DARK);
 
             JPanel btnPanel = new JPanel();
-
             btnPanel.setBackground(Color.WHITE);
+            btnPanel.add(minus); btnPanel.add(qty); btnPanel.add(plus);
 
-            btnPanel.add(minus);
-            btnPanel.add(qty);
-            btnPanel.add(plus);
-
-          
             plus.addActionListener(e -> {
-
-                int q =
-                        Integer.parseInt(qty.getText());
-
-                q++;
-
-                qty.setText(String.valueOf(q));
-
-                controller.ajouterPlatAuPanier(
-                        p.getIdplat());
-
+                qty.setText(String.valueOf(Integer.parseInt(qty.getText()) + 1));
+                controller.ajouterPlatAuPanier(p.getIdplat());
                 updatePanier();
             });
-
-          
             minus.addActionListener(e -> {
-
-                int q =
-                        Integer.parseInt(qty.getText());
-
-                if(q > 0){
-
-                    q--;
-
-                    qty.setText(String.valueOf(q));
-
-                    controller.supprimerPlatDuPanier(
-                            p.getIdplat());
-
+                int q = Integer.parseInt(qty.getText());
+                if (q > 0) {
+                    qty.setText(String.valueOf(q - 1));
+                    controller.supprimerPlatDuPanier(p.getIdplat());
                     updatePanier();
                 }
             });
@@ -212,269 +138,243 @@ public class ServeurView extends JFrame {
             card.add(prix);
             card.add(Box.createVerticalStrut(5));
             card.add(btnPanel);
-
             panel.add(card);
         }
 
-        return new JScrollPane(panel);
+        JScrollPane scroll = new JScrollPane(panel);
+        scroll.setOpaque(false);
+        scroll.getViewport().setBackground(BG_COLOR);
+        return scroll;
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // PANIER
+    // ─────────────────────────────────────────────────────────────────────────
+    private JPanel createPanierPanel() {
 
+        JPanel right = new JPanel(new BorderLayout());
+        right.setPreferredSize(new Dimension(300, 0));
+        right.setBackground(new Color(245, 235, 220));
 
-    private JPanel createPanierPanel(){
+        JLabel title = new JLabel("🛒 PANIER", SwingConstants.CENTER);
+        title.setFont(new Font("Arial", Font.BOLD, 18));
 
-        JPanel right =
-                new JPanel(new BorderLayout());
-
-        right.setPreferredSize(
-                new Dimension(300,0));
-
-        right.setBackground(
-                new Color(245,235,220));
-
-        JLabel title =
-                new JLabel(
-                        "🛒 PANIER",
-                        SwingConstants.CENTER);
-
-        title.setFont(
-                new Font("Arial",
-                        Font.BOLD,
-                        18));
-
-     
         panierArea.setEditable(false);
+        panierArea.setFont(new Font("Arial", Font.PLAIN, 14));
 
-        panierArea.setFont(
-                new Font("Arial",
-                        Font.PLAIN,
-                        14));
-
-        JButton commander =
-                new JButton("Commander ✔");
-
-        commander.setBackground(
-                new Color(160,120,80));
-
-        commander.setForeground(Color.WHITE);
-
-        commander.setFocusPainted(false);
-
+        JButton commander = styledBtn("Commander ✔", new Color(160, 120, 80), Color.WHITE);
         commander.addActionListener(e -> {
-
-            controller.validerCommande(0,1,1);
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Commande envoyée ✔");
-
+            controller.validerCommande(0, 1, 1);
+            JOptionPane.showMessageDialog(this, "Commande envoyée ✔");
             panierArea.setText("");
             totalLabel.setText("Total : 0 DT");
         });
 
-        JPanel bottom =
-                new JPanel(new GridLayout(2,1));
-
+        JPanel bottom = new JPanel(new GridLayout(2, 1));
         bottom.add(totalLabel);
         bottom.add(commander);
 
-        right.add(title,BorderLayout.NORTH);
-        right.add(new JScrollPane(panierArea),
-                BorderLayout.CENTER);
-        right.add(bottom,BorderLayout.SOUTH);
+        right.add(title,                       BorderLayout.NORTH);
+        right.add(new JScrollPane(panierArea), BorderLayout.CENTER);
+        right.add(bottom,                      BorderLayout.SOUTH);
 
         return right;
     }
 
-
-    private void updatePanier(){
-
-        String text = "";
-
+    private void updatePanier() {
+        StringBuilder text = new StringBuilder();
         double total = 0;
-
-        for(LigneCommande l :
-                controller.getPanier()){
-
-            double prix =
-                    l.getQuantite()
-                    * l.getPrixUnitaire();
-
-            text +=
-                    "Plat "
-                    + l.getIdplat()
-                    + " x"
-                    + l.getQuantite()
-                    + " = "
-                    + prix
-                    + " DT\n";
-
-            total += prix;
+        for (LigneCommande l : controller.getPanier()) {
+            double p = l.getQuantite() * l.getPrixUnitaire();
+            text.append("Plat ").append(l.getIdplat())
+                .append(" x").append(l.getQuantite())
+                .append(" = ").append(String.format("%.2f", p)).append(" DT\n");
+            total += p;
         }
-
-        panierArea.setText(text);
-
-        totalLabel.setText(
-                "Total : " + total + " DT");
+        panierArea.setText(text.toString());
+        totalLabel.setText(String.format("Total : %.2f DT", total));
     }
 
-  
-
-    private JScrollPane createCommandePanel(
-            EtatCommande etat){
+    // ─────────────────────────────────────────────────────────────────────────
+    // PANEL COMMANDES
+    // ─────────────────────────────────────────────────────────────────────────
+    private JScrollPane createCommandePanel(EtatCommande etat) {
 
         JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(BG_COLOR);
+        panel.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-        panel.setLayout(
-                new BoxLayout(panel,
-                        BoxLayout.Y_AXIS));
+        List<Commande> list = controller.getCommandesParEtat(etat);
 
-        panel.setBackground(
-                new Color(245,235,220));
-
-        List<Commande> list =
-                controller.getCommandesParEtat(etat);
-
-        if(list.isEmpty()){
-
-            panel.add(
-                    new JLabel("Aucune commande"));
+        if (list.isEmpty()) {
+            JLabel empty = new JLabel("Aucune commande " + labelEtat(etat));
+            empty.setFont(new Font("Arial", Font.ITALIC, 15));
+            empty.setForeground(BROWN);
+            empty.setAlignmentX(Component.CENTER_ALIGNMENT);
+            panel.add(Box.createVerticalStrut(30));
+            panel.add(empty);
         }
 
-        for(Commande c : list){
+        for (Commande c : list) {
 
-            JPanel card =
-                    new JPanel(new BorderLayout());
-
+            JPanel card = new JPanel(new BorderLayout(10, 0));
             card.setBackground(Color.WHITE);
+            card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
+            card.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(borderColorEtat(etat), 2),
+                    new EmptyBorder(10, 15, 10, 15)
+            ));
 
-            card.setBorder(
-                    BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(
-                                    new Color(210,180,140),2),
-                            BorderFactory.createEmptyBorder(
-                                    10,10,10,10)
-                    ));
+            // ── badge + infos ─────────────────────────────────────────
+            JPanel left = new JPanel(new BorderLayout(10, 0));
+            left.setBackground(Color.WHITE);
 
-         
-            JTextArea details =
-                    new JTextArea();
+            JLabel badge = new JLabel(emojiEtat(etat), SwingConstants.CENTER);
+            badge.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 26));
+            badge.setOpaque(true);
+            badge.setBackground(badgeBg(etat));
+            badge.setBorder(new EmptyBorder(6, 10, 6, 10));
 
-            details.setEditable(false);
+            JPanel info = new JPanel();
+            info.setBackground(Color.WHITE);
+            info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
 
-            String text =
-                    "Commande #"
-                    + c.getIdcommande()
-                    + "\nClient : "
-                    + c.getIdClient()
-                    + "\n\n";
+            JLabel cmdLabel = new JLabel("Commande  #" + c.getIdcommande());
+            cmdLabel.setFont(new Font("Arial", Font.BOLD, 14));
+            cmdLabel.setForeground(DARK);
 
-            List<LigneCommande> lignes =
-                    controller.getLignesCommande(
-                            c.getIdcommande());
+            JLabel clientLabel = new JLabel("Client : " + c.getIdClient());
+            clientLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+            clientLabel.setForeground(BROWN);
 
-            for(LigneCommande l : lignes){
-
-                text +=
-                        "Plat "
-                        + l.getIdplat()
-                        + " x"
-                        + l.getQuantite()
-                        + "\n";
+            List<LigneCommande> lignes = controller.getLignesCommande(c.getIdcommande());
+            StringBuilder sb = new StringBuilder("<html><span style='color:#999;font-size:11px;'>");
+            for (LigneCommande l : lignes) {
+                sb.append("🍽 Plat ").append(l.getIdplat())
+                  .append(" ×").append(l.getQuantite()).append(" &nbsp; ");
             }
+            sb.append("</span></html>");
+            JLabel platsLabel = new JLabel(sb.toString());
 
-            details.setText(text);
+            info.add(cmdLabel);
+            info.add(Box.createVerticalStrut(3));
+            info.add(clientLabel);
+            info.add(Box.createVerticalStrut(4));
+            info.add(platsLabel);
 
-            
-            JPanel right =
-                    new JPanel();
+            left.add(badge, BorderLayout.WEST);
+            left.add(info,  BorderLayout.CENTER);
 
+            // ── boutons (seulement pour PRETE et SERVIE) ─────────────
+            JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
             right.setBackground(Color.WHITE);
 
-         
-            if(etat == EtatCommande.PRETE){
+            if (etat == EtatCommande.DEMANDEE || etat == EtatCommande.EN_COURS) {
+                // Lecture seule — le cuisinier gère ces états
+                JLabel attente = new JLabel(etat == EtatCommande.DEMANDEE
+                        ? "⏳ En attente du cuisinier…"
+                        : "👨‍🍳 En préparation…");
+                attente.setFont(new Font("Arial", Font.ITALIC, 12));
+                attente.setForeground(new Color(180, 130, 60));
+                right.add(attente);
+            }
 
-                JButton servir =
-                        new JButton("Servir ✔");
+            if (etat == EtatCommande.PRETE) {
+                JButton servir  = styledBtn("Servir ✔",    GREEN_BTN, Color.WHITE);
+                JButton facture = styledBtn("Facture 🧾",  BLUE_BTN,  Color.WHITE);
 
-                JButton facture =
-                        new JButton("Facture 🧾");
-
-                servir.setBackground(
-                        new Color(222,184,135));
-
-                facture.setBackground(
-                        new Color(210,180,140));
-
-               
                 servir.addActionListener(e -> {
-
-                    controller.updateEtat(
-                            c.getIdcommande(),
-                            EtatCommande.SERVIE);
-
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "Commande servie ✔");
-
+                    controller.updateEtat(c.getIdcommande(), EtatCommande.SERVIE);
+                    JOptionPane.showMessageDialog(this, "Commande servie ✔");
                     refresh();
                 });
-
-                
-                facture.addActionListener(e -> {
-
-                    new FactureView(
-                            c.getIdcommande(),
-                            controller
-                    ).setVisible(true);
-                });
+                facture.addActionListener(e ->
+                    new FactureView(c.getIdcommande(), controller).setVisible(true));
 
                 right.add(servir);
                 right.add(facture);
             }
 
-            
-            if(etat == EtatCommande.SERVIE){
-
-                JButton facture =
-                        new JButton("Voir Facture 🧾");
-
-                facture.setBackground(
-                        new Color(222,184,135));
-
-                facture.addActionListener(e -> {
-
-                    new FactureView(
-                            c.getIdcommande(),
-                            controller
-                    ).setVisible(true);
-                });
-
+            if (etat == EtatCommande.SERVIE) {
+                JButton facture = styledBtn("Voir Facture 🧾", BLUE_BTN, Color.WHITE);
+                facture.addActionListener(e ->
+                    new FactureView(c.getIdcommande(), controller).setVisible(true));
                 right.add(facture);
             }
 
-            card.add(details,BorderLayout.CENTER);
-            card.add(right,BorderLayout.EAST);
+            card.add(left,  BorderLayout.CENTER);
+            card.add(right, BorderLayout.EAST);
 
             panel.add(card);
             panel.add(Box.createVerticalStrut(10));
         }
 
-        return new JScrollPane(panel);
+        panel.add(Box.createVerticalGlue());
+
+        JScrollPane scroll = new JScrollPane(panel);
+        scroll.setOpaque(false);
+        scroll.getViewport().setBackground(BG_COLOR);
+        scroll.setBorder(null);
+        return scroll;
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+    private JButton styledBtn(String text, Color bg, Color fg) {
+        JButton btn = new JButton(text);
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFocusPainted(false);
+        btn.setBorder(new EmptyBorder(7, 12, 7, 12));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setFont(new Font("Arial", Font.BOLD, 12));
+        return btn;
+    }
 
+    private String emojiEtat(EtatCommande etat) {
+        return switch (etat) {
+            case DEMANDEE -> "🟡";
+            case EN_COURS -> "🟠";
+            case PRETE    -> "🟢";
+            case SERVIE   -> "✔";
+        };
+    }
 
-    private void refresh(){
+    private String labelEtat(EtatCommande etat) {
+        return switch (etat) {
+            case DEMANDEE -> "en attente";
+            case EN_COURS -> "en cours";
+            case PRETE    -> "prête";
+            case SERVIE   -> "servie";
+        };
+    }
 
+    private Color borderColorEtat(EtatCommande etat) {
+        return switch (etat) {
+            case DEMANDEE -> new Color(255, 210,  80);
+            case EN_COURS -> new Color(255, 160,  60);
+            case PRETE    -> new Color( 80, 180,  80);
+            case SERVIE   -> new Color(180, 180, 180);
+        };
+    }
+
+    private Color badgeBg(EtatCommande etat) {
+        return switch (etat) {
+            case DEMANDEE -> new Color(255, 248, 220);
+            case EN_COURS -> new Color(255, 235, 200);
+            case PRETE    -> new Color(220, 255, 220);
+            case SERVIE   -> new Color(235, 235, 235);
+        };
+    }
+
+    private void refresh() {
         dispose();
-
         new ServeurView().setVisible(true);
     }
 
-
     public static void main(String[] args) {
-
         new ServeurView().setVisible(true);
     }
 }
