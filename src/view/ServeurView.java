@@ -47,9 +47,7 @@ public class ServeurView extends JFrame {
         add(tabs);
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // PANEL COMMANDER
-    // ─────────────────────────────────────────────────────────────────────────
+
     private JPanel createCommanderPanel() {
 
         JPanel main = new JPanel(new BorderLayout());
@@ -70,9 +68,7 @@ public class ServeurView extends JFrame {
         return main;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // MENU PLATS
-    // ─────────────────────────────────────────────────────────────────────────
+
     private JScrollPane createMenuPanel(int idmenu) {
 
         JPanel panel = new JPanel(new GridLayout(0, 3, 15, 15));
@@ -147,9 +143,7 @@ public class ServeurView extends JFrame {
         return scroll;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // PANIER
-    // ─────────────────────────────────────────────────────────────────────────
+ 
     private JPanel createPanierPanel() {
 
         JPanel right = new JPanel(new BorderLayout());
@@ -163,11 +157,15 @@ public class ServeurView extends JFrame {
         panierArea.setFont(new Font("Arial", Font.PLAIN, 14));
 
         JButton commander = styledBtn("Commander ✔", new Color(160, 120, 80), Color.WHITE);
+     
         commander.addActionListener(e -> {
-            controller.validerCommande(0, 1, 1);
+            if (controller.getPanier().isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Votre panier est vide !");
+                return;
+            }
+            controller.validerCommande(1, 1);
             JOptionPane.showMessageDialog(this, "Commande envoyée ✔");
-            panierArea.setText("");
-            totalLabel.setText("Total : 0 DT");
+            refresh();
         });
 
         JPanel bottom = new JPanel(new GridLayout(2, 1));
@@ -195,9 +193,7 @@ public class ServeurView extends JFrame {
         totalLabel.setText(String.format("Total : %.2f DT", total));
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // PANEL COMMANDES
-    // ─────────────────────────────────────────────────────────────────────────
+   
     private JScrollPane createCommandePanel(EtatCommande etat) {
 
         JPanel panel = new JPanel();
@@ -226,7 +222,7 @@ public class ServeurView extends JFrame {
                     new EmptyBorder(10, 15, 10, 15)
             ));
 
-            // ── badge + infos ─────────────────────────────────────────
+            
             JPanel left = new JPanel(new BorderLayout(10, 0));
             left.setBackground(Color.WHITE);
 
@@ -266,12 +262,11 @@ public class ServeurView extends JFrame {
             left.add(badge, BorderLayout.WEST);
             left.add(info,  BorderLayout.CENTER);
 
-            // ── boutons (seulement pour PRETE et SERVIE) ─────────────
             JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
             right.setBackground(Color.WHITE);
 
             if (etat == EtatCommande.DEMANDEE || etat == EtatCommande.EN_COURS) {
-                // Lecture seule — le cuisinier gère ces états
+             
                 JLabel attente = new JLabel(etat == EtatCommande.DEMANDEE
                         ? "⏳ En attente du cuisinier…"
                         : "👨‍🍳 En préparation…");
@@ -281,8 +276,8 @@ public class ServeurView extends JFrame {
             }
 
             if (etat == EtatCommande.PRETE) {
-                JButton servir  = styledBtn("Servir ✔",    GREEN_BTN, Color.WHITE);
-                JButton facture = styledBtn("Facture 🧾",  BLUE_BTN,  Color.WHITE);
+                JButton servir  = styledBtn("Servir ✔",   GREEN_BTN, Color.WHITE);
+                JButton facture = styledBtn("Facture 🧾", BLUE_BTN,  Color.WHITE);
 
                 servir.addActionListener(e -> {
                     controller.updateEtat(c.getIdcommande(), EtatCommande.SERVIE);
@@ -319,9 +314,7 @@ public class ServeurView extends JFrame {
         return scroll;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // HELPERS
-    // ─────────────────────────────────────────────────────────────────────────
+
     private JButton styledBtn(String text, Color bg, Color fg) {
         JButton btn = new JButton(text);
         btn.setBackground(bg);

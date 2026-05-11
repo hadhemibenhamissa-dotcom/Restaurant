@@ -28,6 +28,27 @@ public class LigneCommandeDAO {
             e.printStackTrace();
         }
     }
+    
+    public void deleteByCommande(int idCommande) {
+        String sql = "DELETE FROM ligcmd WHERE idcommande = ?";
+        try {
+            PreparedStatement ps = cnx.prepareStatement(sql);
+            ps.setInt(1, idCommande);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    public void deleteByPlat(int idPlat) {
+        String sql = "DELETE FROM ligcmd WHERE idplat = ?";
+        try {
+            PreparedStatement ps = cnx.prepareStatement(sql);
+            ps.setInt(1, idPlat);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     public List<LigneCommande> getAll() {
 
@@ -39,7 +60,7 @@ public class LigneCommandeDAO {
 
             while (rs.next()) {
 
-                // 🔥 CORRECTION IMPORTANTE
+                
                 list.add(new LigneCommande(
                         rs.getInt("idcommande"),
                         rs.getInt("idplat"),

@@ -12,6 +12,19 @@ public class CommandeDAO implements Idao<Commande> {
 
     Connection cnx = SingletonConnection.getConnection();
 
+   
+    public int getNextId() {
+        String sql = "SELECT COALESCE(MAX(idcommande), 0) + 1 FROM commande";
+        try {
+            Statement st = cnx.createStatement();
+            ResultSet rs = st.executeQuery(sql);
+            if (rs.next()) return rs.getInt(1);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 1;
+    }
+
     @Override
     public void insert(Commande c) {
         String sql = "INSERT INTO commande (idcommande, etat, date_commande, id_client, id_serveur) VALUES (?,?,?,?,?)";
@@ -63,16 +76,7 @@ public class CommandeDAO implements Idao<Commande> {
             PreparedStatement ps = cnx.prepareStatement(sql);
             ps.setInt(1, id);
             ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                return new Commande(
-                        rs.getInt("idcommande"),
-                        EtatCommande.valueOf(rs.getString("etat")),
-                        rs.getTimestamp("date_commande").toLocalDateTime(),
-                        rs.getInt("id_client"),
-                        rs.getInt("id_serveur")
-                );
-            }
+            if (rs.next()) return mapRow(rs);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -82,27 +86,24 @@ public class CommandeDAO implements Idao<Commande> {
     @Override
     public List<Commande> getAll() {
         List<Commande> list = new ArrayList<>();
-        String sql = "SELECT * FROM commande";
-
+        String sql = "SELECT * FROM commande ORDER BY date_commande DESC";
         try {
             Statement st = cnx.createStatement();
             ResultSet rs = st.executeQuery(sql);
-
-            while (rs.next()) {
-                list.add(new Commande(
-                        rs.getInt("idcommande"),
-                        EtatCommande.valueOf(rs.getString("etat")),
-                        rs.getTimestamp("date_commande").toLocalDateTime(),
-                        rs.getInt("id_client"),
-                        rs.getInt("id_serveur")
-                ));
-            }
+            while (rs.next()) list.add(mapRow(rs));
         } catch (Exception e) {
             e.printStackTrace();
         }
-
         return list;
     }
-    
-}
 
+    private Commande mapRow(ResultSet rs) throws SQLException {
+        return new Commande(
+                rs.getInt("idcommande"),
+                EtatCommande.valueOf(rs.getString("etat")),
+                rs.getTimestamp("date_commande").toLocalDateTime(),
+                rs.getInt("id_client"),
+                rs.getInt("id_serveur")
+        );
+    }
+}

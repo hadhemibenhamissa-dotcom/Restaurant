@@ -132,4 +132,14 @@ public class PlatDAO implements Idao<Plat> {
 
         return list;
     }
+    public void supprimerById(int idPlat) {
+        String sql = "DELETE FROM plat WHERE idplat = ?";
+        try {
+            PreparedStatement ps = cnx.prepareStatement(sql);
+            ps.setInt(1, idPlat);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
