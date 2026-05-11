@@ -43,6 +43,8 @@ public class ServeurView extends JFrame {
         tabs.add("🟠 En cours",   createCommandePanel(EtatCommande.EN_COURS));
         tabs.add("🟢 Prêtes",     createCommandePanel(EtatCommande.PRETE));
         tabs.add("✔ Servies",     createCommandePanel(EtatCommande.SERVIE));
+        
+        
 
         add(tabs);
     }
