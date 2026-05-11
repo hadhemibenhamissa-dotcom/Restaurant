@@ -167,7 +167,7 @@ public class ClientView extends JFrame {
                 return;
             }
 
-            // ✔ Utilise validerCommande(idClient, idServeur) — ID auto généré
+            
             controller.validerCommande(1, 1);
 
             JOptionPane.showMessageDialog(this, "Commande envoyée ✔");

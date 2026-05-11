@@ -98,11 +98,9 @@ public class CommandeController {
         }
     }
 
-
     public void supprimerCommande(int idCommande) {
         
         ligneDAO.deleteByCommande(idCommande);
-        
         
         Commande c = commandeDAO.findById(idCommande);
         if (c != null) commandeDAO.delete(c);

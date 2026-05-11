@@ -12,7 +12,6 @@ public class CommandeDAO implements Idao<Commande> {
 
     Connection cnx = SingletonConnection.getConnection();
 
-   
     public int getNextId() {
         String sql = "SELECT COALESCE(MAX(idcommande), 0) + 1 FROM commande";
         try {

@@ -1,6 +1,7 @@
 package view;
 
 import controller.CommandeController;
+
 import model.Commande;
 import model.EtatCommande;
 import model.LigneCommande;
@@ -9,7 +10,9 @@ import model.Plat;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.List;
+import java.awt.Toolkit;
 
 public class ServeurView extends JFrame {
 
@@ -24,6 +27,9 @@ public class ServeurView extends JFrame {
     private static final Color GREEN_BTN  = new Color(100, 160,  80);
     private static final Color BLUE_BTN   = new Color( 80, 130, 190);
 
+    private javax.swing.Timer notifTimer;
+    private List<Integer> commandesNotifiees = new ArrayList<>();
+    
     public ServeurView() {
 
         setTitle("🧑‍🍽 Interface Serveur");
@@ -47,6 +53,34 @@ public class ServeurView extends JFrame {
         
 
         add(tabs);
+        
+        
+    
+        notifTimer = new javax.swing.Timer(5000, e -> checkNouvellesCommandesPrêtes());
+        notifTimer.start();
+    }
+    
+    private void checkNouvellesCommandesPrêtes() {
+        List<Commande> pretes = controller.getCommandesParEtat(EtatCommande.PRETE);
+        
+        for (Commande c : pretes) {
+            
+            if (!commandesNotifiees.contains(c.getIdcommande())) {
+                commandesNotifiees.add(c.getIdcommande());
+                
+               
+                Toolkit.getDefaultToolkit().beep();
+                
+                JOptionPane.showMessageDialog(
+                    this,
+                    "🟢 Commande #" + c.getIdcommande() + " est PRÊTE à servir !",
+                    "Commande Prête",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+                
+                refresh(); 
+            }
+        }
     }
 
 
@@ -365,6 +399,7 @@ public class ServeurView extends JFrame {
     }
 
     private void refresh() {
+    	if (notifTimer != null) notifTimer.stop();
         dispose();
         new ServeurView().setVisible(true);
     }

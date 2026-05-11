@@ -34,4 +34,7 @@ public class PlatController {
     public Plat getPlatById(int id) {
         return platDAO.findById(id);
     }
+    
+    
+    
 }
